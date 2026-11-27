@@ -25,13 +25,13 @@ Open **QLOmni** once from Applications. In Finder, select a file such as [compos
 
 macOS already previews files such as `.sh`, `.log`, and `.diff`. QLOmni registers additional filename extensions so Finder can use its built-in text preview for them. Browse the [full list of declared extensions](SUPPORTED.md).
 
-For files such as extensionless scripts and YAML, QLOmni renders the text itself. It reads UTF-8, recognizes UTF-16 and UTF-32 byte order marks, and supports legacy encodings such as Shift JIS, EUC-KR, GB 18030, and Windows-1252. It skips content it detects as binary. See [how Quick Look chooses a preview](DESIGN.md).
+For files such as extensionless scripts and YAML, QLOmni renders the text itself. It reads UTF-8, recognizes UTF-16 and UTF-32 byte order marks, and supports legacy encodings such as Shift JIS, EUC-KR, GB 18030, and Windows-1252. It skips content it detects as binary. See [how a file reaches Quick Look](DESIGN.md#how-a-file-reaches-quick-look).
 
 ### Limitations
 
-- **TypeScript `.ts` files.** macOS assigns the `.ts` suffix to MPEG-2 video and sends it to the movie previewer, even for TypeScript source. QLOmni can preview `.tsx` as text. [How macOS chooses the movie previewer](DESIGN.md#the-system-display-bundle-trap).
+- **TypeScript `.ts` files.** macOS assigns the `.ts` suffix to MPEG-2 video and sends it to the movie previewer, even for TypeScript source. QLOmni can preview `.tsx` as text. [How macOS chooses the movie previewer](DESIGN.md#system-display-bundles).
 - **Unrecognized suffixes.** Finder uses the part after the last dot to look up a file's type. For example, `.env.production.local` matches `.local`, while `.env.integration.stg` would need a declaration for `.stg`. You can [add a text extension to a local build](#building-with-extra-extensions).
-- **Large files.** QLOmni's own renderer displays up to 1 MiB of UTF-8 text per preview.
+- **Large files.** QLOmni's own renderer displays up to 1 MiB of UTF-8 text per preview. [How the extension renders text](DESIGN.md#how-the-extension-renders-text).
 
 ## Verify
 
@@ -55,7 +55,7 @@ If only one file type fails to preview, inspect the type macOS assigned to the f
 mdls -name kMDItemContentType -name kMDItemContentTypeTree "path/to/file"
 ```
 
-A type starting with `dyn.` means macOS generated an identifier for an unrecognized extension. Spotlight can show cached results just after installation. From a source checkout, `./tools/uti.swift yaml` queries Launch Services directly. If old builds still appear, `make purge-ls DRY_RUN=1` lists the registrations that `make purge-ls` would clean up. [Troubleshoot stale registrations](DESIGN.md#stale-pluginkit-and-launch-services-entries).
+A type starting with `dyn.` means macOS generated an identifier for an unrecognized extension. Spotlight can show cached results just after installation. From a source checkout, `./tools/uti.swift yaml` queries Launch Services directly. If old builds still appear, `make purge-ls DRY_RUN=1` lists the registrations that `make purge-ls` would clean up. [Troubleshoot stale registrations](DESIGN.md#stale-registrations).
 
 ## Uninstall
 

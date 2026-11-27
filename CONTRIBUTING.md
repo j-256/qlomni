@@ -9,7 +9,7 @@ Two test suites have different scopes and side effects:
 | Unit | `make test` | Swift behavior, documentation drift, and release safeguards | None outside `build/` | Yes |
 | Integration | `make install && make test-integration` | Each declared extension resolves to its expected UTI and PluginKit sees QLOmni | Replaces `/Applications/QLOmni.app`, registers it, and clears Quick Look caches | No |
 
-Integration tests do not verify rendering correctness. That still requires opening a Quick Look preview.
+To verify rendering, select the fixture in Finder and press **Space**. If the integration test passes but Finder shows an icon, check which display bundle handled the request. [Diagnosing a missing preview](DESIGN.md#diagnosing-a-missing-preview).
 
 ### When integration tests need to run
 

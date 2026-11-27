@@ -1,11 +1,8 @@
 #!/bin/bash
 # audit-collisions.sh -- find non-QLOmni declarers for the extensions QLOmni claims.
 #
-# QLOmni declares ~65 extensions in QLOmni/QLOmni/Info.plist. macOS Launch
-# Services may also have an active declaration for the same extension from
-# Apple's CoreTypes, Xcode, or other installed apps. When that happens, the
-# precedence rules described in DESIGN.md ("Extension collisions across
-# declarers") decide who wins -- usually `apple-internal` claims beat ours.
+# CoreTypes, Xcode, and other apps can associate a suffix declared in the
+# host plist with a different type. See DESIGN.md#competing-declarations
 #
 # This script scans `lsregister -dump` and reports any extension QLOmni
 # declares that ALSO has an active claim from a different bundle. Output is
@@ -147,8 +144,8 @@ fi
 
 if [ -n "$different_uti_conflicts" ]; then
     echo "## Different-UTI conflicts"
-    echo "Another bundle claims this extension with a UTI we don't declare. Effective UTI on this machine"
-    echo "may not be ours; see DESIGN.md (Extension collisions across declarers) for precedence rules."
+    echo "Another bundle associates this suffix with a different UTI. To check which type"
+    echo "Launch Services selected, see DESIGN.md#competing-declarations."
     echo
     printf '%b' "$different_uti_conflicts"
 fi

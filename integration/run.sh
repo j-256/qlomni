@@ -12,10 +12,9 @@
 #     -- if not, our export was overridden or never registered.
 #
 #   assert_lenient <fixture> <preferred-uti>
-#     This extension is contested -- another declarer (often Apple's
-#     CoreTypes or Xcode) may legitimately claim it with a different UTI.
-#     We accept any non-dyn.* UTI and report the winner. See DESIGN.md
-#     ("Extension collisions across declarers") for precedence rules.
+#     Another bundle may declare this suffix with the same UTI or a different
+#     one. Accept a named UTI and report which one Launch Services selected
+#     See DESIGN.md#competing-declarations
 #
 # Note: rendering correctness (does QuickLook actually render text for these
 # UTIs?) is not checked here -- there's no headless way to assert that. Run
@@ -73,8 +72,7 @@ assert_strict() {
         return
     fi
 
-    local actual
-    actual="$(read_uti "$path")"
+    local actual; actual="$(read_uti "$path")"
     if [ "$actual" = "$expected" ]; then
         ok "$fixture -> $expected"
     else
@@ -92,8 +90,7 @@ assert_lenient() {
         return
     fi
 
-    local actual
-    actual="$(read_uti "$path")"
+    local actual; actual="$(read_uti "$path")"
     case "$actual" in
         "")
             notok "$fixture: no UTI returned"
@@ -183,10 +180,8 @@ assert_strict sample.http            user.http
 assert_strict sample.rest            user.http
 assert_strict sample.linq            user.linqpad-query
 assert_strict sample.bat             user.windows-batch
-# Environment-variant suffixes -- in practice always trail a real config
-# (.env.production, docker-compose.yml.example, nginx.conf.staging, etc.)
-# and never stand alone as files of their own. See DESIGN.md
-# ("Environment-variant suffixes") for which extensions are included and why.
+# These suffixes identify config variants such as .env.production
+# See DESIGN.md#environment-variant-suffixes
 assert_strict sample.example         user.example
 assert_strict sample.sample          user.sample
 assert_strict sample.local           user.local
@@ -198,8 +193,8 @@ assert_strict sample.staging         user.staging
 assert_strict sample.test            user.test
 
 
-# Config / project / language extensions added so Code can be set as default
-# (see DESIGN.md "A static UTI is useful beyond preview").
+# A stable type lets users assign a default editor to these formats
+# See DESIGN.md#default-editors
 assert_strict sample.gemspec         user.gemspec
 assert_strict sample.ipynb           user.ipynb
 assert_strict sample.csproj          user.msbuild-project
@@ -238,15 +233,12 @@ assert_strict sample.mkd             user.markdown
 assert_strict sample.mkdn            user.markdown
 assert_strict sample.mdoc            user.markdown
 
-# Lenient: extensions where another app may reasonably also claim them. We
-# accept losing to a real (non-dyn.*) UTI -- the design is that we act as a
-# backup for users who don't have the competing app installed. Each line
-# notes who we expect might compete.
+# Other installed bundles can also declare these suffixes
 assert_lenient sample.gs             user.gs                       # vs Xcode's org.khronos.glsl.geometry-shader (also conforms to public.plain-text, so previews either way)
 assert_lenient sample.sql            org.iso.sql                   # vs SQL editors / IDEs
 assert_lenient sample.toml           public.toml                   # vs Xcode (declares public.toml itself)
 assert_lenient sample.ts             com.microsoft.typescript      # vs CoreTypes (mpeg-2-transport-stream)
-assert_lenient sample.tsx            com.microsoft.typescript      # vs Xcode
+assert_lenient sample.tsx            com.microsoft.typescript      # vs Xcode (declares com.microsoft.typescript itself)
 assert_lenient sample.proto          public.protobuf-source        # vs Xcode
 assert_lenient sample.md             net.daringfireball.markdown   # vs Xcode / markdown editors
 assert_lenient sample.markdown       net.daringfireball.markdown   # vs Xcode / markdown editors
