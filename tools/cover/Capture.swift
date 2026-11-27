@@ -9,8 +9,9 @@ struct CoverCapture {
         let arguments = CommandLine.arguments
         guard arguments.count == 4 else { exit(2) }
         let source = URL(fileURLWithPath: arguments[1])
+        let fixture = try Data(contentsOf: source)
         let rendered = try PreviewRenderer.render(fileAt: source)
-        guard let text = String(data: rendered, encoding: .utf8), text.contains("GET https://api.example.com/") else {
+        guard !fixture.isEmpty, rendered == fixture else {
             throw CocoaError(.fileReadCorruptFile)
         }
         let temporaryPreview = URL(fileURLWithPath: arguments[2]).appendingPathComponent("sample.txt")

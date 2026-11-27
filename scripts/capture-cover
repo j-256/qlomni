@@ -31,4 +31,4 @@ cover_output="${cover_output:-$capture_root/docs/screenshots/cover.png}"
 capture_scratch="$(mktemp -d "${TMPDIR:-/tmp}/qlomni-cover.XXXXXX")"
 trap 'rm -rf "$capture_scratch"' EXIT
 xcrun swiftc "$capture_root/QLOmniExtension/PreviewRenderer.swift" "$capture_root/tools/cover/Capture.swift" -framework AppKit -framework Quartz -o "$capture_scratch/capture"
-"$capture_scratch/capture" "$capture_root/tools/cover/sample.http" "$capture_scratch" "$cover_output"
+"$capture_scratch/capture" "$capture_root/tools/cover/compose.yaml" "$capture_scratch" "$cover_output"
